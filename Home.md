@@ -22,12 +22,12 @@ The **vsdk-document-sample** project covers the use of custom actions on a docum
 
 ### **Setup**
 
-Unlike Record Triggers, custom actions must be deployed to vault and configured on a Document or Object Lifecycle State in order for it to be available in the UI. This means you CANNOT debug your action code until they have been deployed. See [Actions](https://dev-developer.veevavault.com/sdk/#Actions) for more information.
+Unlike Record Triggers, custom actions must be deployed to vault and configured on a Document or Object Lifecycle State in order for it to be available in the UI. This means you CANNOT debug your action code until they have been deployed. See [Actions](https://developer.veevavault.com/sdk/#Actions) for more information.
 
 For this project, the custom actions and necessary vault components are contained in the two separate vault packages (VPK). The VPKs are located in the project's **deploy-vpk** directory  and **need to be deployed to your vault** prior to debugging these use cases:
 
 1.  Clone or download the sample Maven project [vSDK Document Sample project](https://gitlab.com/veeva/vsdk-document-sample) from Gitlab.
-2.  Run through the [Getting Started](https://dev-developer.veevavault.com/sdk/#Getting_Started) guide to setup your development environment.
+2.  Run through the [Getting Started](https://developer.veevavault.com/sdk/#Getting_Started) guide to setup your development environment.
 3.  Log in to your vault and navigate to **Admin > Deployment > Inbound Packages** and click **Import**: 
     > Deploy Object Action code:  Select the **\deploy-vpk\code\vsdk-document-sample-code.vpk** file.
 4.  From the **Actions** menu, select **Review & Deploy**. Vault displays a list of all components in the package.   
