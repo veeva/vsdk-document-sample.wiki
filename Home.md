@@ -1,9 +1,6 @@
 
 Triggers and Actions can be used to address a number of business requirements that cannot be configured in vault. This page describes some of the common use cases along with sample code that you can use with your vault to step through the code in the Vault Java SDK Debugger.
 
-* [Introduction](../wiki/Home/#introduction)
-    * [Action Examples](../wiki/Home/#action-examples)
-
 ---
 
 ### **Introduction**
