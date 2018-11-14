@@ -23,7 +23,7 @@ The **CreateRecordsDocumentEntryAction** class in the sample project contains co
 
 ## Run the action
 
-To see the action in use, configure the [debugger](https://internal-developer.veevavault.com/sdk/#Debug_Setup) and set breakpoints or directly run the deployed code. When ready:
+To see the action in use, configure the [debugger](https://developer.veevavault.com/sdk/#Debug_Setup) and set breakpoints or directly run the deployed code. When ready:
 
 -   Navigate to the  **Parent** **vSDK Document** that you created
 -   Select **Change State to "Entry Action via SDK"** from the gear menu
