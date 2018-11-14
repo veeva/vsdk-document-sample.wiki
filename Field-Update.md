@@ -17,7 +17,7 @@ The **ChangeFieldsDocumentUserAction** class in the sample project contains code
 
 ## Run the action
 
-To see the action in use, configure the [debugger](https://internal-developer.veevavault.com/sdk/#Debug_Setup) and set breakpoints or directly run the deployed code. When ready:
+To see the action in use, configure the [debugger](https://developer.veevavault.com/sdk/#Debug_Setup) and set breakpoints or directly run the deployed code. When ready:
 
 -   Navigate to the  **Parent** **vSDK Document** that you created
 -   Select **Run vSDK Change Field User Action** from the gear menu
