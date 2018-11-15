@@ -47,9 +47,9 @@ public class ChangeFieldsDocumentUserAction implements DocumentAction {
         QueryResponse queryResponse = queryService.query(queryString);
         List<String> listOfNames = VaultCollections.newList();
          
-           Iterator<QueryResult> queryResults = queryResponse.streamResults().iterator();
+        Iterator<QueryResult> queryResults = queryResponse.streamResults().iterator();
            
-           while(queryResults.hasNext()) {
+        while(queryResults.hasNext()) {
                QueryResult queryResult = queryResults.next();
                DocumentVersion docVersionQuery = docService.newDocumentVersion(queryResult.getValue("target__vr.version_id", ValueType.STRING));
                docVersionQuery.setValue("vsdk_external_id__c", "vSDK:" + docVersionQuery.getValue("id", ValueType.STRING));
