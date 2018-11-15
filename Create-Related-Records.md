@@ -9,7 +9,7 @@ The **CreateRecordsDocumentEntryAction** class in the sample project contains co
 
 ### Key Concepts
 
--   This example is done via a custom [**Entry Action**](http://vaulthelp.vod309.com/wordpress/admin-user-help/document-lifecycles-admin/defining-doc-state-entry-actions/).
+-   This example is done via a custom [**Entry Action**](http://vaulthelp.vod309.com/wordpress?p=12399).
 -   The **document reference field** on the **object** must be set as **Specific Version**; Latest Version is not supported by the Vault Java SDK:
 
 <p align="center">
