@@ -9,7 +9,7 @@ The **ChangeFieldsDocumentUserAction** class in the sample project contains code
 
 ### Key Concepts
 
--   This example is done via a custom [**User Action**](http://vaulthelp.vod309.com/wordpress/admin-user-help/document-lifecycles-admin/defining-user-actions-for-doc-states/).
+-   This example is done via a custom [**User Action**](http://vaulthelp.vod309.com/wordpress?p=12339).
 -   The Document Version ID is retrieved from the document that the action has initialized from.
 -   The QueryService then uses this version ID to find the documents related to the parent document with a relationship query.
 -   The query results are iterated over and each related document has it's vsdk_external_id__c field updated.
