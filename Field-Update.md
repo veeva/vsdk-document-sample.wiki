@@ -5,23 +5,23 @@ A user wants to manually update a field(s) on a document and all of its related 
 
 ## Action Logic
 
-The **ChangeFieldsDocumentUserAction** class in the sample project contains code to address this requirement.
+The [ChangeFieldsDocumentUserAction](../blob/release/javasdk/src/main/java/com/veeva/vault/custom/actions/ChangeFieldsDocumentUserAction.java) class in the sample project contains code to address this requirement.
 
 ### Key Concepts
 
--   This example is done via a custom [**User Action**](http://vaulthelp.vod309.com/wordpress?p=12339).
--   The Document Version ID is retrieved from the document that the action has initialized from.
--   The QueryService then uses this version ID to find the documents related to the parent document with a relationship query.
--   The query results are iterated over and each related document has it's vsdk_external_id__c field updated.
--   Finally, the parent document's vsdk_external_id__c field is updated with a string of the related documents.
+-   This example is done via a custom [User Action](http://vaulthelp.vod309.com/wordpress?p=12339).
+-   The _Document Version ID_ is retrieved from the document that the action has initialized from.
+-   The `QueryService` then uses this version ID to find the documents related to the parent document with a relationship query.
+-   The query results are iterated over and each related document has it's `vsdk_external_id__c` field updated.
+-   Finally, the parent document's `vsdk_external_id__c` field is updated with a string of the related documents.
 
 ## Run the action
 
 To see the action in use, configure the [debugger](https://developer.veevavault.com/sdk/#Debug_Setup) and set breakpoints or directly run the deployed code. When ready:
 
--   Navigate to the  **Parent** **vSDK Document** that you created
--   Select **Run vSDK Change Field User Action** from the gear menu
--   The  **vSDK External Id** on the parent document and it's related document will be updated
+1. Navigate to the  **Parent** **vSDK Document** that you created
+1. Select **Run vSDK Change Field User Action** from the gear menu
+1. The  **vSDK External Id** on the parent document and it's related document will be updated
 
 Sample code is shown below:
 
