@@ -10,7 +10,7 @@ The [CreateRecordsDocumentEntryAction](./blob/release/javasdk/src/main/java/com/
 ### Key Concepts
 
 -   This example is done via a custom [Entry Action](http://vaulthelp.vod309.com/wordpress?p=12399).
--   The **document reference field** on the **object** must be set as **Specific Version**; Latest Version is not supported by the Vault Java SDK:
+-   The _document reference field_ on the _object_ must be set as _Specific Version_; _Latest Version_ is not supported by the Vault Java SDK:
 
 <p align="center">
     <img src="uploads/4575981057d5da97bf8a030657ac28f2/documentspecificversion.PNG"</img>
