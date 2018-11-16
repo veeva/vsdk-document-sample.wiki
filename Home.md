@@ -5,10 +5,10 @@ Triggers and Actions can be used to address a number of business requirements th
 
 ### **Introduction**
 
-The **vsdk-document-sample** project covers the use of custom actions on a document of type **vSDK Document**. The actions will step through:
+The **vsdk-document-sample** project covers the use of custom actions on a document of type _vSDK Document_. The actions will step through:
 
--   Updating fields on the vSDK Document and on its related vSDK Documents with a user action.
--   Creating related vSDK Document Task records with a state change entry action.
+-   Updating fields on the _vSDK Document_ and on its related _vSDK Documents_ with a user action.
+-   Creating related _vSDK Document Task_ records with a state change entry action.
 
 #### Action Examples
 
@@ -21,7 +21,7 @@ The **vsdk-document-sample** project covers the use of custom actions on a docum
 
 Unlike Record Triggers, custom actions must be deployed to vault and configured on a Document or Object Lifecycle State in order for it to be available in the UI. This means you CANNOT debug your action code until they have been deployed. See [Actions](https://developer.veevavault.com/sdk/#Actions) for more information.
 
-For this project, the custom actions and necessary vault components are contained in the two separate vault packages (VPK). The VPKs are located in the project's **deploy-vpk** directory  and **need to be deployed to your vault** prior to debugging these use cases:
+For this project, the custom actions and necessary vault components are contained in the two separate vault packages (VPK). The VPKs are located in the project's **deploy-vpk** directory  and need to be deployed to your vault prior to debugging these use cases:
 
 1.  Clone or download the sample Maven project [vSDK Document Sample project](https://github.com/veeva/vsdk-document-sample) from GitHub.
 2.  Run through the [Getting Started](https://developer.veevavault.com/sdk/#Getting_Started) guide to set up your development environment.
