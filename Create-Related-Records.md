@@ -5,19 +5,19 @@ When a document enters a defined state, a related object record should be create
 
 ## Action Logic
 
-The **CreateRecordsDocumentEntryAction** class in the sample project contains code to address this requirement.
+The [CreateRecordsDocumentEntryAction](./blob/release/javasdk/src/main/java/com/veeva/vault/custom/actions/CreateRecordsDocumentEntryAction.java) class in the sample project contains code to address this requirement.
 
 ### Key Concepts
 
--   This example is done via a custom [**Entry Action**](http://vaulthelp.vod309.com/wordpress?p=12399).
+-   This example is done via a custom [Entry Action](http://vaulthelp.vod309.com/wordpress?p=12399).
 -   The **document reference field** on the **object** must be set as **Specific Version**; Latest Version is not supported by the Vault Java SDK:
 
 <p align="center">
     <img src="uploads/4575981057d5da97bf8a030657ac28f2/documentspecificversion.PNG"</img>
 </p>
 
--   The Document Version ID is retrieved from the document that the action was initialized from.
--   The RecordService is used to create the new vSDK Document Task object record and assign field values to it - such as the related Document ID, Assigned To, and Name fields.
+-   The _Document Version ID_ is retrieved from the document that the action was initialized from.
+-   The `RecordService` is used to create the new _vSDK Document Task_ object record and assign field values to it - such as the related _Document ID_, _Assigned To_, and _Name_ fields.
 -   When the record is successfully inserted, send a notification to the current user.
     -   SDK Actions run in the system context, so standard tokens like ${docName} and ${Object.name__v} will resolve to null. You can define custom tokens, e.g., {$Custom.tokenName}, on the template and then set these in the action with NotificationTemplate.setTemplateName.
 
@@ -25,9 +25,9 @@ The **CreateRecordsDocumentEntryAction** class in the sample project contains co
 
 To see the action in use, configure the [debugger](https://developer.veevavault.com/sdk/#Debug_Setup) and set breakpoints or directly run the deployed code. When ready:
 
--   Navigate to the  **Parent** **vSDK Document** that you created
--   Select **Change State to "Entry Action via SDK"** from the gear menu
--   A **vSDK Document Task**  record will be created and your user will be sent a notification.
+1. Navigate to the  **Parent** **vSDK Document** that you created
+1. Select **Change State to "Entry Action via SDK"** from the gear menu
+1. A **vSDK Document Task**  record will be created and your user will be sent a notification.
 
 Sample code is shown below:
 
