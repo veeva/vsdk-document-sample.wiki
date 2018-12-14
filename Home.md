@@ -10,11 +10,6 @@ The **vsdk-document-sample** project covers the use of custom actions on a docum
 -   Updating fields on the _vSDK Document_ and on its related _vSDK Documents_ with a user action.
 -   Creating related _vSDK Document Task_ records with a state change entry action.
 
-#### Action Examples
-
--   [Field Update](../wiki/Field-Update)
--   [Create Related Records](../wiki/Create-Related-Records)
-
 ---
 
 ### **Setup**
