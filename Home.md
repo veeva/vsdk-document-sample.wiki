@@ -26,7 +26,8 @@ For this project, the custom actions and necessary vault components are containe
     ![reviewdeploy-code](uploads/b3c91ce87c45b2129f3ae56287c9871e/reviewdeploy-code.png)
 5.  Click **Next**.
 6.  On the confirmation page, review and click **Finish**. You will receive an email when Vault completes the deployment.
-7.  Repeat steps 3-6 for the vault components:
+7.  Repeat steps 3-6 for **one** of the following vault document component VPKs. The package should match your vault type:
+
     > **Base** Vault: `\deploy-vpk\components\Base_vsdk-document-sample-components\Base_vsdk-document-sample-components.vpk` file.
 
     > **Multichannel** Vault: `\deploy-vpk\components\Multichannel_vsdk-document-sample-components\Multichannel_vsdk-document-sample-components.vpk` file.      
