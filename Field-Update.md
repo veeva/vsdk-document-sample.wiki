@@ -26,44 +26,84 @@ To see the action in use, configure the [debugger](https://developer.veevavault.
 Sample code is shown below:
 
 ```java
-@DocumentActionInfo(name = "vsdk_docaction_change_fields__c", label="Run vSDK Change Field User Action",lifecycle="vsdk_document_lifecycle__c")
+@DocumentActionInfo(name = "vsdk_docaction_change_fields__c", label="Run vSDK Change Field User Action")
 public class ChangeFieldsDocumentUserAction implements DocumentAction {
-    
+
     public void execute(DocumentActionContext documentActionContext) {
 
-        DocumentService docService = ServiceLocator.locate((DocumentService.class));
-        DocumentVersion docVersion = documentActionContext.getDocumentVersions().get(0);
-        String parentExternalId = "vSDK:" + docVersion.getValue("id", ValueType.STRING) + ":relatedDocIds";
-        
-        List<DocumentVersion> docVersionList = VaultCollections.newList();
-        
-        String version_id = docVersion.getValue("id", ValueType.STRING) + "_" + 
-                    docVersion.getValue("major_version_number__v", ValueType.NUMBER).toString() + "_" + 
-                    docVersion.getValue("minor_version_number__v", ValueType.NUMBER).toString();
-        
-        //Query the related documents and construct a custom "vsdk_external_id__c" value to assign the parent and related documents.
-        QueryService queryService = ServiceLocator.locate(QueryService.class);
-        String queryString = "select relationship_type__v,target__vr.version_id from relationships where source__vr.version_id = '" + version_id + "'";
-        QueryResponse queryResponse = queryService.query(queryString);
-        List<String> listOfNames = VaultCollections.newList();
-         
-        Iterator<QueryResult> queryResults = queryResponse.streamResults().iterator();
-           
-        while(queryResults.hasNext()) {
-               QueryResult queryResult = queryResults.next();
-               DocumentVersion docVersionQuery = docService.newDocumentVersion(queryResult.getValue("target__vr.version_id", ValueType.STRING));
-               docVersionQuery.setValue("vsdk_external_id__c", "vSDK:" + docVersionQuery.getValue("id", ValueType.STRING));
-               parentExternalId += ":" + docVersionQuery.getValue("id", ValueType.STRING);
-               docVersionList.add(docVersionQuery);
-        }
-               
-        docVersion.setValue("vsdk_external_id__c", parentExternalId);
-        docVersionList.add(docVersion);
-        docService.saveDocumentVersions(docVersionList);
+    	DocumentService docService = ServiceLocator.locate((DocumentService.class));
+    	DocumentVersion docVersion = documentActionContext.getDocumentVersions().get(0);
+    	String parentExternalId = "vSDK:" + docVersion.getValue("id", ValueType.STRING) + ":relatedDocIds";
+
+    	List<DocumentVersion> docVersionList = VaultCollections.newList();
+
+    	String version_id = docVersion.getValue("id", ValueType.STRING) + "_" +
+    				docVersion.getValue("major_version_number__v", ValueType.NUMBER).toString() + "_" +
+    				docVersion.getValue("minor_version_number__v", ValueType.NUMBER).toString();
+
+    	//Query the related documents and construct a custom "vsdk_external_id__c" value to assign the parent and related documents.
+    	QueryService queryService = ServiceLocator.locate(QueryService.class);
+
+    	//Supply the source version ID through a TokenRequest and build the query with newQueryBuilder().
+    	TokenService tokenService = ServiceLocator.locate(TokenService.class);
+    	TokenRequest tokenRequest = tokenService.newTokenRequestBuilder()
+    	    .withValue("Custom.source_version_id", version_id)
+    	    .build();
+
+    	List<String> relatedIds = VaultCollections.newList();
+
+    	Query query = queryService.newQueryBuilder()
+    	    .withSelect(VaultCollections.asList("relationship_type__v", "target__vr.version_id"))
+    	    .withFrom("relationships")
+    	    .withWhere("source__vr.version_id = ${Custom.source_version_id}")
+    	    .build();
+
+    	QueryExecutionRequest queryRequest = queryService.newQueryExecutionRequestBuilder()
+    	    .withQuery(query)
+    	    .withTokenRequest(tokenRequest)
+    	    .build();
+
+    	//The related document query is parsed through where the "vsdk_external_id__c" field is set equal to "SDK:<doc_id>". The parent external ID
+    	//is built as a string with all the IDs of the related documents.
+    	queryService.query(queryRequest)
+    	    .onSuccess(queryExecutionResponse -> {
+    	        queryExecutionResponse.streamResults().forEach(queryExecutionResult -> {
+    	            DocumentVersion docVersionQuery = docService.newVersionWithId(
+    	                queryExecutionResult.getValue("target__vr.version_id", ValueType.STRING));
+    	            docVersionQuery.setValue("vsdk_external_id__c", "vSDK:" + docVersionQuery.getValue("id", ValueType.STRING));
+    	            relatedIds.add(docVersionQuery.getValue("id", ValueType.STRING));
+    	            docVersionList.add(docVersionQuery);
+    	        });
+    	    })
+    	    .onError(queryOperationError -> {
+    	        throw new RollbackException("OPERATION_NOT_ALLOWED", "Failed to query related documents: "
+    	                + queryOperationError.getMessage());
+    	    })
+    	    .execute();
+
+    	for (String relatedId : relatedIds) {
+    	    parentExternalId += ":" + relatedId;
+    	}
+
+    	docVersion.setValue("vsdk_external_id__c", parentExternalId);
+    	docVersionList.add(docVersion);
+
+    	DocumentVersionBatchUpdateRequest updateRequest = docService.newDocumentVersionBatchUpdateRequestBuilder()
+    	    .withDocumentVersions(docVersionList)
+    	    .build();
+
+    	docService.batchUpdateDocumentVersions(updateRequest)
+    	    .onErrors(batchOperationErrors -> {
+    	        batchOperationErrors.stream().findFirst().ifPresent(error -> {
+    	            throw new RollbackException("OPERATION_NOT_ALLOWED", "Failed to update related documents: "
+    	                    + error.getError().getMessage());
+    	        });
+    	    })
+    	    .execute();
     }
 
-    public boolean isExecutable(DocumentActionContext documentActionContext) {
-        return true;
-    }
+	public boolean isExecutable(DocumentActionContext documentActionContext) {
+	    return true;
+	}
 }
 ```

@@ -18,8 +18,9 @@ The [CreateRecordsDocumentEntryAction](./blob/release/javasdk/src/main/java/com/
 
 -   The _Document Version ID_ is retrieved from the document that the action was initialized from.
 -   The `RecordService` is used to create the new _vSDK Document Task_ object record and assign field values to it - such as the related _Document ID_, _Assigned To_, and _Name_ fields.
--   When the record is successfully inserted, send a notification to the current user.
-    -   SDK Actions run in the system context, so standard tokens like ${docName} and ${Object.name__v} will resolve to null. You can define custom tokens, e.g., {$Custom.tokenName}, on the template and then set these in the action with NotificationTemplate.setTemplateName.
+-   When the record is successfully inserted, queue a notification to the current user.
+    -   SDK Actions run in the system context, so standard tokens like ${docName} and ${Object.name__v} will resolve to null. You can define custom tokens, e.g., ${Custom.token_name}, and set their values with a `TokenRequest` built via `TokenService.newTokenRequestBuilder()`, then attach that request when building the `NotificationQueueMessage`.
+    -   Custom token names passed to `TokenRequest.Builder.withValue` must start with `Custom.`, and the rest of the name must be lowercase letters, digits, and single underscores only (no camelCase).
 
 ## Run the action
 
@@ -32,35 +33,40 @@ To see the action in use, configure the [debugger](https://developer.veevavault.
 Sample code is shown below:
 
 ```java
-@DocumentActionInfo(name = "vsdk_docaction_create_records__c", label="Run vSDK Create Records Entry Action",lifecycle="vsdk_document_lifecycle__c")
+@DocumentActionInfo(name = "vsdk_docaction_create_records__c", label="Run vSDK Create Records Entry Action")
 public class CreateRecordsDocumentEntryAction implements DocumentAction {
-    
+
     public void execute(DocumentActionContext documentActionContext) {
 
-        RequestContext requestContext = RequestContext.get();
-        RecordService recordService = ServiceLocator.locate(RecordService.class);
-        DocumentService docService = ServiceLocator.locate((DocumentService.class));
-        NotificationService notificationService = ServiceLocator.locate(NotificationService.class);
-    
-        DocumentVersion docVersion = documentActionContext.getDocumentVersions().get(0);
-        
-        List<Record> recordList = VaultCollections.newList();
-        List<DocumentVersion> docVersionList = VaultCollections.newList();
-        
-        String id = docVersion.getValue("id", ValueType.STRING) + "_" + 
-                    docVersion.getValue("major_version_number__v", ValueType.NUMBER).toString() + "_" + 
-                    docVersion.getValue("minor_version_number__v", ValueType.NUMBER).toString();
-        
+    	RequestContext requestContext = RequestContext.get();
+    	RecordService recordService = ServiceLocator.locate(RecordService.class);
+    	DocumentService docService = ServiceLocator.locate((DocumentService.class));
+    	NotificationService notificationService = ServiceLocator.locate(NotificationService.class);
+    	TokenService tokenService = ServiceLocator.locate(TokenService.class);
 
-        //Creates new vSDK Document Task object records and sets the name__v, document__c, and assigned_to__c fields.
-        //On a successful insert, the current user will be sent a notification using the "vSDK Object Notification Template"
-        Record r = recordService.newRecord("vsdk_document_task__c");
-        r.setValue("name__v", "vSDK Document Task " + Instant.now().toEpochMilli());
-        r.setValue("document__c", id);
-        r.setValue("assigned_to__c", requestContext.getCurrentUserId());
-        recordList.add(r);
-        
-        recordService.batchSaveRecords(recordList)
+    	DocumentVersion docVersion = documentActionContext.getDocumentVersions().get(0);
+
+    	List<Record> recordList = VaultCollections.newList();
+    	List<DocumentVersion> docVersionList = VaultCollections.newList();
+
+    	String id = docVersion.getValue("id", ValueType.STRING) + "_" +
+    				docVersion.getValue("major_version_number__v", ValueType.NUMBER).toString() + "_" +
+    				docVersion.getValue("minor_version_number__v", ValueType.NUMBER).toString();
+
+
+    	//Creates new vSDK Document Task object records and sets the name__v, document__c, and assigned_to__c fields.
+    	//On a successful insert, the current user will be sent a notification using the "vSDK Object Notification Template"
+    	Record documentTaskRecord = recordService.newRecord("vsdk_document_task__c");
+    	documentTaskRecord.setValue("name__v", "vSDK Document Task " + Instant.now().toEpochMilli());
+    	documentTaskRecord.setValue("document__c", id);
+    	documentTaskRecord.setValue("assigned_to__c", requestContext.getInitiatingUserId());
+    	recordList.add(documentTaskRecord);
+
+    	RecordBatchSaveRequest saveRequest = recordService.newRecordBatchSaveRequestBuilder()
+    	    .withRecords(recordList)
+    	    .build();
+
+    	recordService.batchSaveRecords(saveRequest)
         .onErrors(batchOperationErrors -> {
             batchOperationErrors.stream().findFirst().ifPresent(error -> {
                 String errMsg = error.getError().getMessage();
@@ -70,36 +76,64 @@ public class CreateRecordsDocumentEntryAction implements DocumentAction {
                         + name + " due to " + errMsg);
             });
         }).onSuccesses(successMessage -> {
-            
-            Set<String> notificationUsers = VaultCollections.newSet();
-            successMessage.stream().forEach(positionalRecordId -> {
-                
-                docVersion.setValue("title__v", "vSDK Document Task: " + positionalRecordId.getRecordId());
-                
-                //NotificationParameters - sets the user who will be receiving the notification.
-                NotificationParameters notificationParameters = notificationService.newNotificationParameters();
-                notificationUsers.add(requestContext.getCurrentUserId());
-                notificationParameters.setRecipientsByUserIds(notificationUsers);
-                notificationParameters.setSenderId(requestContext.getCurrentUserId());
-    
-                //NotificationTemplate - grabs the Notification template that will be used and 
-                //sets a custom token to link the new record Id to the notification.
-                NotificationTemplate template = notificationService.newNotificationTemplate()
-                .setTemplateName("vsdk_object_notification_template__c")
-                .setTokenValue("objectRecordName", positionalRecordId.getRecordId());
-    
-                //Sends the Notification to the recipient once the document action has successfully completed.
-                notificationService.send(notificationParameters, template);
-            });
-          })
+
+        	List<String> notificationUsers = VaultCollections.newList();
+        	successMessage.stream().forEach(positionalRecordId -> {
+
+        		docVersion.setValue("title__v", "vSDK Document Task: " + positionalRecordId.getRecordId());
+
+	    		notificationUsers.add(requestContext.getInitiatingUserId());
+
+	            //TokenRequest - supplies the custom token value to resolve in the notification template.
+	            //Token names passed to TokenRequest.Builder.withValue must start with "Custom." and
+	            //use only lowercase letters, digits, and single underscores (no camelCase).
+	            TokenRequest tokenRequest = tokenService.newTokenRequestBuilder()
+	                .withValue("Custom.object_record_name", positionalRecordId.getRecordId())
+	                .build();
+
+	            //NotificationQueueMessage - grabs the Notification template that will be used and
+	            //supplies the token request to link the new record Id to the notification.
+	            NotificationQueueMessage message = notificationService.newNotificationQueueMessageBuilder()
+	                .withTemplateName("vsdk_object_notification_template__c")
+	                .withTokenRequest(tokenRequest)
+	                .build();
+
+	            //NotificationQueueRequest - sets the recipients, sender, and message, then queues the notification.
+	            NotificationQueueRequest request = notificationService.newNotificationQueueRequestBuilder()
+	                .withRecipientsByUsers(notificationUsers)
+	                .withSenderId(requestContext.getInitiatingUserId())
+	                .withNotificationQueueMessage(message)
+	                .build();
+
+	            //Queues the Notification to the recipient once the document action has successfully completed.
+	            notificationService.queueNotification(request)
+	                .onError(error -> {
+	                    throw new RollbackException("OPERATION_NOT_ALLOWED", "Failed to queue notification: "
+	                            + error.getErrorType());
+	                })
+	                .execute();
+        	});
+		  })
         .execute();
-        
-        docVersionList.add(docVersion);
-        docService.saveDocumentVersions(docVersionList);
+
+    	docVersionList.add(docVersion);
+
+    	DocumentVersionBatchUpdateRequest updateRequest = docService.newDocumentVersionBatchUpdateRequestBuilder()
+    	    .withDocumentVersions(docVersionList)
+    	    .build();
+
+    	docService.batchUpdateDocumentVersions(updateRequest)
+    	    .onErrors(batchOperationErrors -> {
+    	        batchOperationErrors.stream().findFirst().ifPresent(error -> {
+    	            throw new RollbackException("OPERATION_NOT_ALLOWED", "Failed to update document task title: "
+    	                    + error.getError().getMessage());
+    	        });
+    	    })
+    	    .execute();
     }
 
-    public boolean isExecutable(DocumentActionContext documentActionContext) {
-        return true;
-    }
+	public boolean isExecutable(DocumentActionContext documentActionContext) {
+	    return true;
+	}
 }
 ```
